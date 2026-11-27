@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulir Pengajuan Beasiswa - Langkah 2: Data Akademik</title>
+  <meta
+    name="description"
+    content="Formulir Pengajuan Beasiswa Politeknik Negeri Malang - Langkah 2: Data Akademik dengan Validasi IPK Minimum Real-Time."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-lockup">
+        <div class="brand-crest" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M12 3L2 8.25L12 13.5L22 8.25L12 3Z"
+              fill="#FFC700"
+            />
+            <path
+              d="M5.5 11.1V16.2C5.5 17.9 8.4 19.5 12 19.5C15.6 19.5 18.5 17.9 18.5 16.2V11.1L12 14.5L5.5 11.1Z"
+              fill="#FFFFFF"
+              fill-opacity="0.92"
+            />
+            <path
+              d="M20.5 9.5V15.5"
+              stroke="#FFC700"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <span class="brand-name">SIP - BEASISWA</span>
+            <span class="brand-divider" aria-hidden="true">|</span>
+            <span class="brand-system">SIM Kampus Terpadu</span>
+          </div>
+          <p class="brand-institution">Politeknik Negeri Malang</p>
+        </div>
+      </div>
+
+      <div class="header-step-pill" aria-label="Progres pengajuan langkah 2 dari 4">
+        Langkah 2 / 4
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <section class="sandbox-bar" aria-label="Simulasi cepat status validasi IPK">
+        <span class="sandbox-label">Uji Coba Cepat:</span>
+        <div class="sandbox-actions">
+          <button type="button" class="preset-btn" data-preset="">State 1 (Kosong)</button>
+          <button type="button" class="preset-btn preset-success" data-preset="3.50">State 2 (3.50)</button>
+          <button type="button" class="preset-btn preset-danger" data-preset="2.75">State 3 (2.75)</button>
+          <button type="button" class="preset-btn preset-warn" data-preset="5.2">State 4 (5.2)</button>
+          <button type="button" class="preset-btn preset-warn" data-preset="abc">State 4 (Teks)</button>
+        </div>
+      </section>
+
+      <section class="form-card" aria-labelledby="form-heading">
+        <div class="form-card-header">
+          <div class="form-title-group">
+            <div class="form-icon-box" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M12 4L2 9L12 14L22 9L12 4Z"
+                  stroke="#182A5A"
+                  stroke-width="1.9"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M6 11.2V16.5C6 18.2 8.7 19.7 12 19.7C15.3 19.7 18 18.2 18 16.5V11.2"
+                  stroke="#182A5A"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M21 9.8V15.5"
+                  stroke="#FFC700"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <div>
+              <p class="form-eyebrow">Formulir Pengajuan Beasiswa</p>
+              <h1 id="form-heading" class="form-title">Langkah 2: Data Akademik</h1>
+            </div>
+          </div>
+
+          <span class="step-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+              <path d="M9.5 12.2L11.3 14L15 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Langkah 2 dari 4
+          </span>
+        </div>
+
+        <nav class="stepper" aria-label="Tahapan formulir pengajuan beasiswa">
+          <div class="stepper-track" aria-hidden="true">
+            <div class="step-segment is-done"></div>
+            <div class="step-segment is-active"></div>
+            <div class="step-segment"></div>
+            <div class="step-segment"></div>
+          </div>
+          <ol class="stepper-labels">
+            <li class="step-label is-done">1. Data Diri ✓</li>
+            <li class="step-label is-active" aria-current="step">2. Akademik •</li>
+            <li class="step-label">3. Berkas</li>
+            <li class="step-label">4. Finalisasi</li>
+          </ol>
+        </nav>
+
+        <div class="info-card" id="info-config-card">
+          <div class="info-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="10" fill="#2563EB" />
+              <path d="M12 10.5V16" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+              <circle cx="12" cy="7.5" r="1.15" fill="#FFFFFF" />
+            </svg>
+          </div>
+          <div class="info-content">
+            <p class="info-title">
+              IPK minimum periode ini:
+              <strong id="min-ipk-display" class="tabular-nums">3.00</strong>
+            </p>
+            <p class="info-desc">
+              Batas acuan seleksi beasiswa mahasiswa aktif Polinema. Nilai divalidasi otomatis secara langsung.
+            </p>
+          </div>
+        </div>
+
+        <form id="beasiswa-form" novalidate>
+          <div class="readonly-grid">
+            <div class="field-group">
+              <label for="nim-input" class="field-label">
+                Nomor Induk Mahasiswa (NIM)
+                <span class="readonly-tag">(Read-only)</span>
+              </label>
+              <div class="input-shell">
+                <input
+                  id="nim-input"
+                  name="nim"
+                  type="text"
+                  value="254107060052"
+                  readonly
+                  aria-readonly="true"
+                  class="text-input readonly-input tabular-nums"
+                />
+                <span class="input-trailing-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <rect x="5" y="11" width="14" height="10" rx="2" stroke="#64748B" stroke-width="1.8" />
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" />
+                  </svg>
+                </span>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="nama-input" class="field-label">
+                Nama Mahasiswa
+                <span class="readonly-tag">(Read-only)</span>
+              </label>
+              <div class="input-shell">
+                <input
+                  id="nama-input"
+                  name="nama"
+                  type="text"
+                  value="Rachmah Nur Chotimah"
+                  readonly
+                  aria-readonly="true"
+                  class="text-input readonly-input"
+                />
+                <span class="input-trailing-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="5" width="18" height="14" rx="2" stroke="#64748B" stroke-width="1.8" />
+                    <circle cx="9" cy="11" r="2.2" stroke="#64748B" stroke-width="1.6" />
+                    <path d="M14 10h4M14 14h3" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" />
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group ipk-field-group">
+            <div class="ipk-label-row">
+              <label for="ipk-input" class="field-label">
+                Indeks Prestasi Kumulatif (IPK)
+                <span class="required-asterisk" aria-hidden="true">*</span>
+              </label>
+              <span id="ipk-inline-status" class="inline-status state-default">
+                Batas Lolos: &ge; <span id="inline-min-ipk" class="tabular-nums">3.00</span>
+              </span>
+            </div>
+
+            <div class="input-shell">
+              <input
+                id="ipk-input"
+                name="ipk"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="contoh: 3.50"
+                aria-required="true"
+                aria-invalid="false"
+                aria-describedby="ipk-helper validation-result"
+                class="text-input ipk-input tabular-nums"
+              />
+              <span id="ipk-status-icon" class="input-trailing-icon" aria-hidden="true"></span>
+            </div>
+
+            <p id="ipk-helper" class="helper-text">
+              Skala 0.00 - 4.00 (Gunakan tanda titik "." atau koma ",")
+            </p>
+          </div>
+
+          <div
+            id="validation-result"
+            class="validation-box state-default"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <div class="validation-icon" id="validation-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="5" width="18" height="14" rx="2" stroke="#64748B" stroke-width="1.8" />
+                <path d="M7 10h2M11 10h2M15 10h2M7 14h10" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div class="validation-body">
+              <div class="validation-head" id="validation-head" hidden>
+                <span class="validation-title" id="validation-title"></span>
+                <span class="status-badge" id="validation-badge"></span>
+              </div>
+              <p class="validation-message" id="validation-message">
+                Silakan masukkan nilai IPK terakhir Anda untuk memvalidasi kelayakan.
+              </p>
+            </div>
+          </div>
+
+          <div id="navigation-notice" class="navigation-notice" role="status" aria-live="polite" hidden></div>
+
+          <div id="submission-success" class="submission-success" role="status" aria-live="polite" hidden>
+            <div class="success-summary-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="10" fill="#16A34A" />
+                <path d="M8 12.5L10.8 15.2L16.2 9.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div class="success-summary-body">
+              <h2 class="success-summary-title">Pengajuan Beasiswa Berhasil Dikirim</h2>
+              <p class="success-summary-text" id="success-summary-text"></p>
+              <button type="button" id="btn-reset-form" class="btn-link-reset">
+                Ubah atau validasi ulang nilai IPK
+              </button>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" id="btn-kembali" class="btn btn-secondary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Kembali</span>
+            </button>
+
+            <button type="submit" id="btn-kirim" class="btn btn-primary" disabled>
+              <span>Kirim Pengajuan</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M22 2L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script src="/script.js"></script>
+</body>
+</html>
