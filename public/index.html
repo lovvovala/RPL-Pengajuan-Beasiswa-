@@ -6,7 +6,7 @@
   <title>Formulir Pengajuan Beasiswa - Langkah 2: Data Akademik</title>
   <meta
     name="description"
-    content="Formulir Pengajuan Beasiswa Politeknik Negeri Malang - Langkah 2: Data Akademik dengan Validasi Identitas dan IPK Minimum Real-Time."
+    content="Formulir Pengajuan Beasiswa Politeknik Negeri Malang - Langkah 2: Data Akademik dengan Validasi Kelayakan Akademik Real-Time."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -110,9 +110,12 @@
               <p class="info-title">
                 IPK minimum periode ini:
                 <strong id="min-ipk-display" class="tabular-nums">3.00</strong>
+                <span class="info-sep" aria-hidden="true">&middot;</span>
+                Semester minimum:
+                <strong id="min-semester-display" class="tabular-nums">3</strong>
               </p>
               <p class="info-desc">
-                Nilai IPK divalidasi langsung terhadap ambang batas kelayakan sistem beasiswa.
+                Seluruh capaian akademik divalidasi langsung terhadap syarat kelayakan periode berjalan.
               </p>
             </div>
           </div>
@@ -120,195 +123,376 @@
         </div>
 
         <form id="beasiswa-form" novalidate>
-          <!-- 1. Input NIM -->
-          <div class="field-group" id="nim-group" data-state="neutral">
-            <label for="nim-input" class="field-label">
-              Nomor Induk Mahasiswa (NIM)
-              <span class="required-asterisk" aria-hidden="true">*</span>
-            </label>
-            <div class="input-shell">
-              <input
-                id="nim-input"
-                name="nim"
-                type="text"
-                inputmode="numeric"
-                maxlength="12"
-                autocomplete="off"
-                placeholder="contoh: 254107060052"
-                aria-required="true"
-                aria-invalid="false"
-                aria-describedby="nim-feedback"
-                class="glass-input tabular-nums"
-              />
-              <span class="input-trailing-icon" aria-hidden="true">
-                <svg class="icon-valid" width="18" height="18" viewBox="0 0 24 24" fill="none">
-                  <circle cx="12" cy="12" r="10" fill="#34D399" />
-                  <path d="M8 12.4L10.8 15.1L16.2 9.5" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <svg class="icon-invalid" width="18" height="18" viewBox="0 0 24 24" fill="none">
-                  <circle cx="12" cy="12" r="10" fill="#F87171" />
-                  <path d="M9 9L15 15M15 9L9 15" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" />
-                </svg>
-              </span>
+          <!-- Bagian A: Data dari SIAKAD (read-only) -->
+          <fieldset class="form-section section-siakad">
+            <div class="section-head">
+              <legend class="section-title">Data Mahasiswa (SIAKAD)</legend>
+              <p class="section-helper">Data terisi otomatis dari SIAKAD</p>
             </div>
-            <div id="nim-feedback" class="field-feedback" aria-live="polite">
-              <span class="feedback-icon" aria-hidden="true">
-                <svg class="fb-valid" width="15" height="15" viewBox="0 0 24 24" fill="none">
-                  <circle cx="12" cy="12" r="10" fill="#34D399" />
-                  <path d="M8 12.4L10.8 15.1L16.2 9.5" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <svg class="fb-invalid" width="15" height="15" viewBox="0 0 24 24" fill="none">
-                  <circle cx="12" cy="12" r="10" fill="#F87171" />
-                  <path d="M9 9L15 15M15 9L9 15" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" />
-                </svg>
-              </span>
-              <span id="nim-message" class="feedback-text">Masukkan 10-12 digit angka NIM aktif.</span>
-            </div>
-          </div>
 
-          <!-- 2. Input Nama -->
-          <div class="field-group" id="nama-group" data-state="neutral">
-            <label for="nama-input" class="field-label">
-              Nama Lengkap Mahasiswa
-              <span class="required-asterisk" aria-hidden="true">*</span>
-            </label>
-            <div class="input-shell">
-              <input
-                id="nama-input"
-                name="nama"
-                type="text"
-                maxlength="100"
-                autocomplete="name"
-                placeholder="Nama sesuai KTM"
-                aria-required="true"
-                aria-invalid="false"
-                aria-describedby="nama-feedback"
-                class="glass-input"
-              />
-              <span class="input-trailing-icon" aria-hidden="true">
-                <svg class="icon-valid" width="18" height="18" viewBox="0 0 24 24" fill="none">
-                  <circle cx="12" cy="12" r="10" fill="#34D399" />
-                  <path d="M8 12.4L10.8 15.1L16.2 9.5" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <svg class="icon-invalid" width="18" height="18" viewBox="0 0 24 24" fill="none">
-                  <circle cx="12" cy="12" r="10" fill="#F87171" />
-                  <path d="M9 9L15 15M15 9L9 15" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" />
-                </svg>
-              </span>
-            </div>
-            <div id="nama-feedback" class="field-feedback" aria-live="polite">
-              <span class="feedback-icon" aria-hidden="true">
-                <svg class="fb-valid" width="15" height="15" viewBox="0 0 24 24" fill="none">
-                  <circle cx="12" cy="12" r="10" fill="#34D399" />
-                  <path d="M8 12.4L10.8 15.1L16.2 9.5" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <svg class="fb-invalid" width="15" height="15" viewBox="0 0 24 24" fill="none">
-                  <circle cx="12" cy="12" r="10" fill="#F87171" />
-                  <path d="M9 9L15 15M15 9L9 15" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" />
-                </svg>
-              </span>
-              <span id="nama-message" class="feedback-text">3-100 karakter sesuai Kartu Tanda Mahasiswa.</span>
-            </div>
-          </div>
+            <div class="siakad-grid">
+              <div class="field-group is-readonly">
+                <label for="siakad-nama" class="field-label">Nama Mahasiswa</label>
+                <div class="input-shell">
+                  <input
+                    id="siakad-nama"
+                    type="text"
+                    readonly
+                    aria-readonly="true"
+                    value=""
+                    placeholder="Memuat dari SIAKAD..."
+                    class="glass-input readonly-input"
+                  />
+                  <span class="input-trailing-icon lock-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                      <rect x="5" y="11" width="14" height="10" rx="2" stroke="#8FA3C4" stroke-width="1.8" />
+                      <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="#8FA3C4" stroke-width="1.8" stroke-linecap="round" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
 
-          <!-- 3. Input IPK -->
-          <div class="field-group" id="ipk-group" data-state="default">
-            <div class="ipk-label-row">
-              <label for="ipk-input" class="field-label">
-                Indeks Prestasi Kumulatif (IPK)
-                <span class="required-asterisk" aria-hidden="true">*</span>
-              </label>
-              <span id="ipk-inline-status" class="inline-status">
-                <span class="inline-icon-slot" aria-hidden="true">
-                  <svg class="inline-svg-eligible" width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <div class="field-group is-readonly">
+                <label for="siakad-nim" class="field-label">NIM</label>
+                <div class="input-shell">
+                  <input
+                    id="siakad-nim"
+                    type="text"
+                    readonly
+                    aria-readonly="true"
+                    value=""
+                    placeholder="Memuat..."
+                    class="glass-input readonly-input tabular-nums"
+                  />
+                  <span class="input-trailing-icon lock-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                      <rect x="5" y="11" width="14" height="10" rx="2" stroke="#8FA3C4" stroke-width="1.8" />
+                      <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="#8FA3C4" stroke-width="1.8" stroke-linecap="round" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+
+              <div class="field-group is-readonly">
+                <label for="siakad-prodi" class="field-label">Program Studi</label>
+                <div class="input-shell">
+                  <input
+                    id="siakad-prodi"
+                    type="text"
+                    readonly
+                    aria-readonly="true"
+                    value=""
+                    placeholder="Memuat..."
+                    class="glass-input readonly-input"
+                  />
+                  <span class="input-trailing-icon lock-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                      <rect x="5" y="11" width="14" height="10" rx="2" stroke="#8FA3C4" stroke-width="1.8" />
+                      <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="#8FA3C4" stroke-width="1.8" stroke-linecap="round" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+
+              <div class="field-group is-readonly">
+                <label for="siakad-jenjang" class="field-label">Jenjang</label>
+                <div class="input-shell">
+                  <input
+                    id="siakad-jenjang"
+                    type="text"
+                    readonly
+                    aria-readonly="true"
+                    value=""
+                    placeholder="Memuat..."
+                    class="glass-input readonly-input"
+                  />
+                  <span class="input-trailing-icon lock-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                      <rect x="5" y="11" width="14" height="10" rx="2" stroke="#8FA3C4" stroke-width="1.8" />
+                      <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="#8FA3C4" stroke-width="1.8" stroke-linecap="round" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Bagian B: Capaian Akademik (diisi mahasiswa) -->
+          <div class="form-section section-capaian">
+            <div class="section-head">
+              <h2 class="section-title">Capaian Akademik</h2>
+              <p class="section-helper">Lengkapi data sesuai Kartu Hasil Studi (KHS) terbaru</p>
+            </div>
+
+            <!-- 1. Semester berjalan -->
+            <div class="field-group" id="semester-group" data-state="neutral">
+              <div class="label-row">
+                <label for="semester-input" class="field-label">
+                  Semester Berjalan
+                  <span class="required-asterisk" aria-hidden="true">*</span>
+                </label>
+                <span class="label-hint tabular-nums" id="semester-hint">Minimum: 3</span>
+              </div>
+              <div class="input-shell">
+                <input
+                  id="semester-input"
+                  name="semester"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="2"
+                  autocomplete="off"
+                  placeholder="contoh: 5"
+                  aria-required="true"
+                  aria-invalid="false"
+                  aria-describedby="semester-feedback"
+                  class="glass-input tabular-nums"
+                />
+                <span class="input-trailing-icon" aria-hidden="true">
+                  <svg class="icon-valid" width="18" height="18" viewBox="0 0 24 24" fill="none">
                     <circle cx="12" cy="12" r="10" fill="#34D399" />
                     <path d="M8 12.4L10.8 15.1L16.2 9.5" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
-                  <svg class="inline-svg-ditolak" width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <svg class="icon-invalid" width="18" height="18" viewBox="0 0 24 24" fill="none">
                     <circle cx="12" cy="12" r="10" fill="#F87171" />
                     <path d="M9 9L15 15M15 9L9 15" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" />
                   </svg>
-                  <svg class="inline-svg-error" width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <svg class="icon-warn" width="18" height="18" viewBox="0 0 24 24" fill="none">
                     <path d="M12 3L22 20H2L12 3Z" fill="#FBBF24" />
                     <path d="M12 10V14" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" />
                     <circle cx="12" cy="17" r="1.1" fill="#050B1A" />
                   </svg>
                 </span>
-                <span id="ipk-inline-text" class="tabular-nums">Batas Lolos: &ge; 3.00</span>
-              </span>
+              </div>
+              <div id="semester-feedback" class="field-feedback" aria-live="polite">
+                <span class="feedback-icon" aria-hidden="true">
+                  <svg class="fb-valid" width="15" height="15" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="10" fill="#34D399" />
+                    <path d="M8 12.4L10.8 15.1L16.2 9.5" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <svg class="fb-invalid" width="15" height="15" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="10" fill="#F87171" />
+                    <path d="M9 9L15 15M15 9L9 15" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" />
+                  </svg>
+                  <svg class="fb-warn" width="15" height="15" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 3L22 20H2L12 3Z" fill="#FBBF24" />
+                    <path d="M12 10V14" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" />
+                    <circle cx="12" cy="17" r="1.1" fill="#050B1A" />
+                  </svg>
+                </span>
+                <span id="semester-message" class="feedback-text">Bilangan bulat semester aktif (1 - 14).</span>
+              </div>
             </div>
 
-            <div class="input-shell">
-              <input
-                id="ipk-input"
-                name="ipk"
-                type="text"
-                inputmode="decimal"
-                autocomplete="off"
-                placeholder="contoh: 3.50"
-                aria-required="true"
-                aria-invalid="false"
-                aria-describedby="ipk-helper validation-result"
-                class="glass-input ipk-input tabular-nums"
-              />
-              <span class="input-trailing-icon" aria-hidden="true">
-                <svg class="icon-valid" width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <!-- 2. IPK -->
+            <div class="field-group" id="ipk-group" data-state="default">
+              <div class="label-row">
+                <label for="ipk-input" class="field-label">
+                  Indeks Prestasi Kumulatif (IPK)
+                  <span class="required-asterisk" aria-hidden="true">*</span>
+                </label>
+                <span id="ipk-inline-status" class="inline-status">
+                  <span class="inline-icon-slot" aria-hidden="true">
+                    <svg class="inline-svg-eligible" width="14" height="14" viewBox="0 0 24 24" fill="none">
+                      <circle cx="12" cy="12" r="10" fill="#34D399" />
+                      <path d="M8 12.4L10.8 15.1L16.2 9.5" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <svg class="inline-svg-ditolak" width="14" height="14" viewBox="0 0 24 24" fill="none">
+                      <circle cx="12" cy="12" r="10" fill="#F87171" />
+                      <path d="M9 9L15 15M15 9L9 15" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" />
+                    </svg>
+                    <svg class="inline-svg-error" width="14" height="14" viewBox="0 0 24 24" fill="none">
+                      <path d="M12 3L22 20H2L12 3Z" fill="#FBBF24" />
+                      <path d="M12 10V14" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" />
+                      <circle cx="12" cy="17" r="1.1" fill="#050B1A" />
+                    </svg>
+                  </span>
+                  <span id="ipk-inline-text" class="tabular-nums">Batas Lolos: &ge; 3.00</span>
+                </span>
+              </div>
+
+              <div class="input-shell">
+                <input
+                  id="ipk-input"
+                  name="ipk"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="contoh: 3.50"
+                  aria-required="true"
+                  aria-invalid="false"
+                  aria-describedby="ipk-feedback validation-result"
+                  class="glass-input ipk-input tabular-nums"
+                />
+                <span class="input-trailing-icon" aria-hidden="true">
+                  <svg class="icon-valid" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="10" fill="#34D399" />
+                    <path d="M8 12.4L10.8 15.1L16.2 9.5" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <svg class="icon-invalid" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="10" fill="#F87171" />
+                    <path d="M9 9L15 15M15 9L9 15" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" />
+                  </svg>
+                  <svg class="icon-warn" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 3L22 20H2L12 3Z" fill="#FBBF24" />
+                    <path d="M12 10V14" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" />
+                    <circle cx="12" cy="17" r="1.1" fill="#050B1A" />
+                  </svg>
+                </span>
+              </div>
+
+              <div id="ipk-feedback" class="field-feedback" aria-live="polite">
+                <span class="feedback-icon" aria-hidden="true">
+                  <svg class="fb-valid" width="15" height="15" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="10" fill="#34D399" />
+                    <path d="M8 12.4L10.8 15.1L16.2 9.5" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <svg class="fb-invalid" width="15" height="15" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="10" fill="#F87171" />
+                    <path d="M9 9L15 15M15 9L9 15" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" />
+                  </svg>
+                  <svg class="fb-warn" width="15" height="15" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 3L22 20H2L12 3Z" fill="#FBBF24" />
+                    <path d="M12 10V14" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" />
+                    <circle cx="12" cy="17" r="1.1" fill="#050B1A" />
+                  </svg>
+                </span>
+                <span id="ipk-message" class="feedback-text">Skala 0.00 - 4.00 (Gunakan tanda titik "." atau koma ",")</span>
+              </div>
+            </div>
+
+            <!-- Panel Validasi IPK (4 State Glass) -->
+            <div
+              id="validation-result"
+              class="validation-box"
+              data-state="default"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              <div class="validation-icon" aria-hidden="true">
+                <svg class="val-svg-default" width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="5" width="18" height="14" rx="2" stroke="#8FA3C4" stroke-width="1.8" />
+                  <path d="M7 10h2M11 10h2M15 10h2M7 14h10" stroke="#8FA3C4" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                <svg class="val-svg-eligible" width="20" height="20" viewBox="0 0 24 24" fill="none">
                   <circle cx="12" cy="12" r="10" fill="#34D399" />
                   <path d="M8 12.4L10.8 15.1L16.2 9.5" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
-                <svg class="icon-invalid" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <svg class="val-svg-ditolak" width="20" height="20" viewBox="0 0 24 24" fill="none">
                   <circle cx="12" cy="12" r="10" fill="#F87171" />
                   <path d="M9 9L15 15M15 9L9 15" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" />
                 </svg>
-                <svg class="icon-warn" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <svg class="val-svg-error" width="20" height="20" viewBox="0 0 24 24" fill="none">
                   <path d="M12 3L22 20H2L12 3Z" fill="#FBBF24" />
                   <path d="M12 10V14" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" />
                   <circle cx="12" cy="17" r="1.1" fill="#050B1A" />
                 </svg>
-              </span>
-            </div>
-
-            <p id="ipk-helper" class="helper-text">
-              Skala 0.00 - 4.00 (Gunakan tanda titik "." atau koma ",")
-            </p>
-          </div>
-
-          <!-- Panel Validasi IPK (4 State Glass) -->
-          <div
-            id="validation-result"
-            class="validation-box"
-            data-state="default"
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            <div class="validation-icon" aria-hidden="true">
-              <svg class="val-svg-default" width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <rect x="3" y="5" width="18" height="14" rx="2" stroke="#8FA3C4" stroke-width="1.8" />
-                <path d="M7 10h2M11 10h2M15 10h2M7 14h10" stroke="#8FA3C4" stroke-width="1.8" stroke-linecap="round" />
-              </svg>
-              <svg class="val-svg-eligible" width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="12" r="10" fill="#34D399" />
-                <path d="M8 12.4L10.8 15.1L16.2 9.5" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              <svg class="val-svg-ditolak" width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="12" r="10" fill="#F87171" />
-                <path d="M9 9L15 15M15 9L9 15" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" />
-              </svg>
-              <svg class="val-svg-error" width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <path d="M12 3L22 20H2L12 3Z" fill="#FBBF24" />
-                <path d="M12 10V14" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" />
-                <circle cx="12" cy="17" r="1.1" fill="#050B1A" />
-              </svg>
-            </div>
-            <div class="validation-body">
-              <div class="validation-head" id="validation-head" hidden>
-                <span class="validation-title" id="validation-title"></span>
-                <span class="status-badge" id="validation-badge"></span>
               </div>
-              <p class="validation-message" id="validation-message">
-                Silakan masukkan nilai IPK terakhir Anda untuk memvalidasi kelayakan.
-              </p>
+              <div class="validation-body">
+                <div class="validation-head" id="validation-head" hidden>
+                  <span class="validation-title" id="validation-title"></span>
+                  <span class="status-badge" id="validation-badge"></span>
+                </div>
+                <p class="validation-message" id="validation-message">
+                  Silakan masukkan nilai IPK terakhir Anda untuk memvalidasi kelayakan.
+                </p>
+              </div>
+            </div>
+
+            <!-- 3. IPS terakhir & 4. Total SKS -->
+            <div class="metrics-row">
+              <div class="field-group" id="ips-group" data-state="neutral">
+                <label for="ips-input" class="field-label">
+                  IPS Terakhir
+                  <span class="required-asterisk" aria-hidden="true">*</span>
+                </label>
+                <div class="input-shell">
+                  <input
+                    id="ips-input"
+                    name="ips"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    placeholder="contoh: 3.40"
+                    aria-required="true"
+                    aria-invalid="false"
+                    aria-describedby="ips-feedback"
+                    class="glass-input tabular-nums"
+                  />
+                  <span class="input-trailing-icon" aria-hidden="true">
+                    <svg class="icon-valid" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                      <circle cx="12" cy="12" r="10" fill="#34D399" />
+                      <path d="M8 12.4L10.8 15.1L16.2 9.5" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <svg class="icon-warn" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                      <path d="M12 3L22 20H2L12 3Z" fill="#FBBF24" />
+                      <path d="M12 10V14" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" />
+                      <circle cx="12" cy="17" r="1.1" fill="#050B1A" />
+                    </svg>
+                  </span>
+                </div>
+                <div id="ips-feedback" class="field-feedback" aria-live="polite">
+                  <span class="feedback-icon" aria-hidden="true">
+                    <svg class="fb-valid" width="15" height="15" viewBox="0 0 24 24" fill="none">
+                      <circle cx="12" cy="12" r="10" fill="#34D399" />
+                      <path d="M8 12.4L10.8 15.1L16.2 9.5" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <svg class="fb-warn" width="15" height="15" viewBox="0 0 24 24" fill="none">
+                      <path d="M12 3L22 20H2L12 3Z" fill="#FBBF24" />
+                      <path d="M12 10V14" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" />
+                      <circle cx="12" cy="17" r="1.1" fill="#050B1A" />
+                    </svg>
+                  </span>
+                  <span id="ips-message" class="feedback-text">Skala 0.00 - 4.00 (titik atau koma).</span>
+                </div>
+              </div>
+
+              <div class="field-group" id="sks-group" data-state="neutral">
+                <label for="sks-input" class="field-label">
+                  Total SKS
+                  <span class="required-asterisk" aria-hidden="true">*</span>
+                </label>
+                <div class="input-shell">
+                  <input
+                    id="sks-input"
+                    name="sks"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="3"
+                    autocomplete="off"
+                    placeholder="contoh: 90"
+                    aria-required="true"
+                    aria-invalid="false"
+                    aria-describedby="sks-feedback"
+                    class="glass-input tabular-nums"
+                  />
+                  <span class="input-trailing-icon" aria-hidden="true">
+                    <svg class="icon-valid" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                      <circle cx="12" cy="12" r="10" fill="#34D399" />
+                      <path d="M8 12.4L10.8 15.1L16.2 9.5" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <svg class="icon-warn" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                      <path d="M12 3L22 20H2L12 3Z" fill="#FBBF24" />
+                      <path d="M12 10V14" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" />
+                      <circle cx="12" cy="17" r="1.1" fill="#050B1A" />
+                    </svg>
+                  </span>
+                </div>
+                <div id="sks-feedback" class="field-feedback" aria-live="polite">
+                  <span class="feedback-icon" aria-hidden="true">
+                    <svg class="fb-valid" width="15" height="15" viewBox="0 0 24 24" fill="none">
+                      <circle cx="12" cy="12" r="10" fill="#34D399" />
+                      <path d="M8 12.4L10.8 15.1L16.2 9.5" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <svg class="fb-warn" width="15" height="15" viewBox="0 0 24 24" fill="none">
+                      <path d="M12 3L22 20H2L12 3Z" fill="#FBBF24" />
+                      <path d="M12 10V14" stroke="#050B1A" stroke-width="2.2" stroke-linecap="round" />
+                      <circle cx="12" cy="17" r="1.1" fill="#050B1A" />
+                    </svg>
+                  </span>
+                  <span id="sks-message" class="feedback-text">Bilangan bulat total SKS tempuh (1 - 200).</span>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -322,10 +506,10 @@
               </svg>
             </div>
             <div class="success-summary-body">
-              <h2 class="success-summary-title" id="success-summary-title">Pengajuan berhasil dikirim</h2>
+              <h3 class="success-summary-title" id="success-summary-title">Pengajuan berhasil dikirim</h3>
               <p class="success-summary-text" id="success-summary-text"></p>
               <button type="button" id="btn-reset-form" class="btn-link-reset">
-                Isi pengajuan baru
+                Ubah capaian akademik
               </button>
             </div>
           </div>

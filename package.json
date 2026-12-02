@@ -9,7 +9,7 @@
     "dev": "node src/main/app.js",
     "lint": "eslint src public",
     "test": "node --test src/test/*.test.js",
-    "build": "node --check src/main/validasiIpk.js && node --check src/main/validasiIdentitas.js && node --check src/main/app.js && node --check src/test/validasiIpk.test.js && node --check src/test/validasiIdentitas.test.js && node --check src/test/api.test.js && echo \"build OK\""
+    "build": "node --check src/main/validasiIpk.js && node --check src/main/validasiAkademik.js && node --check src/main/app.js && node --check src/test/validasiIpk.test.js && node --check src/test/validasiAkademik.test.js && node --check src/test/api.test.js && echo \"build OK\""
   },
   "dependencies": {
     "express": "^4.21.2"

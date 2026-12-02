@@ -5,7 +5,8 @@
   --glass-bg: rgba(255, 255, 255, 0.06);
   --glass-bg-subtle: rgba(255, 255, 255, 0.035);
   --glass-border: rgba(255, 255, 255, 0.12);
-  --glass-input-bg: rgba(5, 11, 26, 0.55);
+  --glass-input-bg: rgba(5, 11, 26, 0.56);
+  --glass-readonly-bg: rgba(5, 11, 26, 0.34);
   --glass-radius: 22px;
   --status-green: #34d399;
   --status-green-bg: rgba(52, 211, 153, 0.1);
@@ -73,8 +74,8 @@ body {
   position: absolute;
   top: -120px;
   left: 50%;
-  width: 780px;
-  height: 540px;
+  width: 820px;
+  height: 560px;
   transform: translateX(-50%);
   border-radius: 50%;
   background: radial-gradient(
@@ -182,11 +183,11 @@ body {
 .page-main {
   position: relative;
   z-index: 1;
-  padding: 36px 20px 56px;
+  padding: 34px 20px 56px;
 }
 
 .container {
-  max-width: 680px;
+  max-width: 720px;
   margin: 0 auto;
 }
 
@@ -311,7 +312,7 @@ body {
   font-weight: 700;
 }
 
-/* Kartu Info Ketentuan IPK */
+/* Kartu Info Ketentuan */
 .info-card {
   display: flex;
   align-items: center;
@@ -347,8 +348,13 @@ body {
   font-weight: 700;
 }
 
+.info-sep {
+  margin: 0 6px;
+  color: var(--text-label);
+}
+
 .info-desc {
-  margin: 2px 0 0;
+  margin: 3px 0 0;
   font-size: 0.8125rem;
   color: var(--text-label);
 }
@@ -365,6 +371,53 @@ body {
   flex-shrink: 0;
 }
 
+/* Sections */
+.form-section {
+  border: 0;
+  margin: 0 0 24px;
+  padding: 0;
+}
+
+.section-siakad {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.section-title {
+  margin: 0;
+  padding: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.section-helper {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-label);
+}
+
+.siakad-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.metrics-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
 /* Form & Input Fields */
 .field-group {
   display: flex;
@@ -373,10 +426,34 @@ body {
   margin-bottom: 18px;
 }
 
+.siakad-grid .field-group,
+.metrics-row .field-group {
+  margin-bottom: 0;
+}
+
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .field-label {
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--text-primary);
+}
+
+.is-readonly .field-label {
+  color: var(--text-label);
+  font-weight: 500;
+}
+
+.label-hint {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-label);
 }
 
 .required-asterisk {
@@ -410,7 +487,20 @@ body {
   outline: none;
   border-color: var(--glow-bright);
   box-shadow: var(--focus-glow);
-  background: rgba(5, 11, 26, 0.75);
+  background: rgba(5, 11, 26, 0.78);
+}
+
+.readonly-input {
+  background: var(--glass-readonly-bg);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #b8c7e0;
+  cursor: not-allowed;
+}
+
+.readonly-input:focus-visible {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+  background: var(--glass-readonly-bg);
 }
 
 .ipk-input {
@@ -428,14 +518,14 @@ body {
   pointer-events: none;
 }
 
-.input-trailing-icon svg,
+.input-trailing-icon:not(.lock-icon) svg,
 .feedback-icon svg,
 .inline-icon-slot svg,
 .validation-icon svg {
   display: none;
 }
 
-/* Field states: neutral, valid, invalid, warn */
+/* Field states: neutral, valid/eligible, invalid/ditolak, error */
 .field-group[data-state='valid'] .glass-input,
 .field-group[data-state='eligible'] .glass-input {
   border-color: var(--status-green);
@@ -466,17 +556,20 @@ body {
 
 .field-group[data-state='valid'] .icon-valid,
 .field-group[data-state='eligible'] .icon-valid,
-.field-group[data-state='valid'] .fb-valid {
+.field-group[data-state='valid'] .fb-valid,
+.field-group[data-state='eligible'] .fb-valid {
   display: block;
 }
 
 .field-group[data-state='invalid'] .icon-invalid,
 .field-group[data-state='ditolak'] .icon-invalid,
-.field-group[data-state='invalid'] .fb-invalid {
+.field-group[data-state='invalid'] .fb-invalid,
+.field-group[data-state='ditolak'] .fb-invalid {
   display: block;
 }
 
-.field-group[data-state='error'] .icon-warn {
+.field-group[data-state='error'] .icon-warn,
+.field-group[data-state='error'] .fb-warn {
   display: block;
 }
 
@@ -494,33 +587,29 @@ body {
   margin-top: 2px;
 }
 
-.feedback-icon:empty {
+.field-group[data-state='neutral'] .feedback-icon,
+.field-group[data-state='default'] .feedback-icon {
   display: none;
 }
 
-.field-group[data-state='neutral'] .feedback-icon {
-  display: none;
-}
-
-.field-group[data-state='valid'] .field-feedback {
+.field-group[data-state='valid'] .field-feedback,
+.field-group[data-state='eligible'] .field-feedback {
   color: var(--status-green);
   font-weight: 500;
 }
 
-.field-group[data-state='invalid'] .field-feedback {
+.field-group[data-state='invalid'] .field-feedback,
+.field-group[data-state='ditolak'] .field-feedback {
   color: var(--status-red);
   font-weight: 500;
 }
 
-/* IPK header status */
-.ipk-label-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
+.field-group[data-state='error'] .field-feedback {
+  color: var(--status-amber);
+  font-weight: 500;
 }
 
+/* IPK header status */
 .inline-status {
   display: inline-flex;
   align-items: center;
@@ -554,16 +643,6 @@ body {
   display: block;
 }
 
-.helper-text {
-  margin: 0;
-  font-size: 0.8125rem;
-  color: var(--text-label);
-}
-
-.field-group[data-state='error'] .helper-text {
-  color: var(--status-amber);
-}
-
 /* Kotak hasil validasi IPK (4 state glass) */
 .validation-box {
   display: flex;
@@ -573,7 +652,7 @@ body {
   border-radius: 14px;
   border: 1px solid var(--glass-border);
   background: var(--glass-bg-subtle);
-  margin-bottom: 22px;
+  margin-bottom: 18px;
 }
 
 .validation-box[data-state='default'] .val-svg-default {
@@ -875,6 +954,12 @@ body {
   .info-card {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .siakad-grid,
+  .metrics-row {
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
 
   .form-actions {

@@ -2,7 +2,7 @@ const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const app = require('../main/app');
 
-describe('API Validasi IPK Minimum', () => {
+describe('API Validasi Kelayakan Akademik', () => {
   let server;
   let baseUrl;
 
@@ -28,11 +28,11 @@ describe('API Validasi IPK Minimum', () => {
     });
   });
 
-  it('GET /api/v1/pengajuan/config mengembalikan HTTP 200 dengan ipkMin default', async () => {
+  it('GET /api/v1/pengajuan/config mengembalikan HTTP 200 dengan ipkMin dan semesterMin default', async () => {
     const response = await fetch(`${baseUrl}/api/v1/pengajuan/config`);
     assert.equal(response.status, 200);
     const data = await response.json();
-    assert.deepEqual(data, { ipkMin: 3.0 });
+    assert.deepEqual(data, { ipkMin: 3.0, semesterMin: 3 });
   });
 
   it('POST /api/v1/pengajuan/validasi-ipk mengembalikan HTTP 200 untuk status ELIGIBLE', async () => {
@@ -90,14 +90,39 @@ describe('API Validasi IPK Minimum', () => {
     assert.equal('stack' in data, false);
   });
 
-  it('TC-08l: POST /api/v1/pengajuan/kirim data lengkap valid mengembalikan 200 OK', async () => {
+  it('POST /api/v1/pengajuan/validasi-akademik mengembalikan HTTP 200 saat tidak ada ERROR format', async () => {
+    const response = await fetch(`${baseUrl}/api/v1/pengajuan/validasi-akademik`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ipk: 3.5, ips: 3.4, semester: 4, sks: 90 }),
+    });
+    assert.equal(response.status, 200);
+    const data = await response.json();
+    assert.equal(data.layak, true);
+    assert.equal(data.hasil.ipk.status, 'ELIGIBLE');
+  });
+
+  it('POST /api/v1/pengajuan/validasi-akademik mengembalikan HTTP 400 saat ada field ERROR', async () => {
+    const response = await fetch(`${baseUrl}/api/v1/pengajuan/validasi-akademik`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ipk: 3.5, ips: 4.5, semester: 4, sks: 90 }),
+    });
+    assert.equal(response.status, 400);
+    const data = await response.json();
+    assert.equal(data.layak, false);
+    assert.equal(data.hasil.ips.status, 'ERROR');
+  });
+
+  it('TC-08o: POST /api/v1/pengajuan/kirim data lengkap layak mengembalikan 200 OK', async () => {
     const response = await fetch(`${baseUrl}/api/v1/pengajuan/kirim`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        nim: '254107060052',
-        nama: 'Rachmah Nur Chotimah',
         ipk: 3.5,
+        ips: 3.4,
+        semester: 4,
+        sks: 90,
       }),
     });
     assert.equal(response.status, 200);
@@ -108,39 +133,33 @@ describe('API Validasi IPK Minimum', () => {
     });
   });
 
-  it('TC-08m: POST /api/v1/pengajuan/kirim dengan NIM salah mengembalikan 400 dan galat.nim', async () => {
+  it('TC-08p: POST /api/v1/pengajuan/kirim dengan semester 2 mengembalikan 400 dan galat.semester', async () => {
     const response = await fetch(`${baseUrl}/api/v1/pengajuan/kirim`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        nim: '12ab',
-        nama: 'Rachmah Nur Chotimah',
         ipk: 3.5,
+        ips: 3.4,
+        semester: 2,
+        sks: 40,
       }),
     });
     assert.equal(response.status, 400);
     const data = await response.json();
     assert.equal(data.status, 'ERROR');
-    assert.equal(data.galat.nim, 'NIM harus 10-12 digit angka');
-    assert.equal(data.galat.nama, undefined);
+    assert.equal(data.galat.semester, 'Semester minimum 3');
     assert.equal(data.galat.ipk, undefined);
+    assert.equal(data.galat.ips, undefined);
+    assert.equal(data.galat.sks, undefined);
   });
 
-  it('TC-08n: POST /api/v1/pengajuan/kirim dengan IPK 2.75 mengembalikan 400 dan galat.ipk', async () => {
-    const response = await fetch(`${baseUrl}/api/v1/pengajuan/kirim`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        nim: '254107060052',
-        nama: 'Rachmah Nur Chotimah',
-        ipk: 2.75,
-      }),
-    });
-    assert.equal(response.status, 400);
+  it('TC-08q: GET /api/v1/mahasiswa/profil mengembalikan 200 berisi nim dan nama', async () => {
+    const response = await fetch(`${baseUrl}/api/v1/mahasiswa/profil`);
+    assert.equal(response.status, 200);
     const data = await response.json();
-    assert.equal(data.status, 'ERROR');
-    assert.equal(data.galat.ipk, 'IPK minimum 3.00');
-    assert.equal(data.galat.nim, undefined);
-    assert.equal(data.galat.nama, undefined);
+    assert.equal(data.nim, '2141720088');
+    assert.equal(data.nama, 'Ahmad Rifqi Pratama');
+    assert.equal(data.prodi, 'Sistem Informasi Bisnis');
+    assert.equal(data.jenjang, 'D4');
   });
 });
