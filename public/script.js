@@ -571,3 +571,48 @@
   renderSksNetral();
   perbaruiTombolKirim();
 })();
+
+(function inisialisasiTema() {
+  const tombolTema = document.getElementById('themeToggle');
+  const labelTema = document.getElementById('themeToggleLabel');
+  if (!tombolTema || !labelTema) {
+    return;
+  }
+
+  function ambilTemaAwal() {
+    try {
+      const tersimpan = localStorage.getItem('tema');
+      if (tersimpan === 'light' || tersimpan === 'dark') {
+        return tersimpan;
+      }
+    } catch {
+      // Mengabaikan kegagalan akses localStorage saat browser memblokir penyimpanan lokal.
+    }
+
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+      return 'light';
+    }
+    return 'dark';
+  }
+
+  function terapkanTema(tema) {
+    const modeTerang = tema === 'light';
+    document.documentElement.setAttribute('data-theme', modeTerang ? 'light' : 'dark');
+    tombolTema.setAttribute('aria-pressed', modeTerang ? 'true' : 'false');
+    labelTema.textContent = modeTerang ? 'Terang' : 'Gelap';
+  }
+
+  terapkanTema(ambilTemaAwal());
+
+  tombolTema.addEventListener('click', () => {
+    const temaSekarang = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    const temaBaru = temaSekarang === 'light' ? 'dark' : 'light';
+    terapkanTema(temaBaru);
+    try {
+      localStorage.setItem('tema', temaBaru);
+    } catch {
+      // Tetap menerapkan tema di sesi aktif meski penyimpanan lokal tidak tersedia.
+    }
+  });
+})();
+

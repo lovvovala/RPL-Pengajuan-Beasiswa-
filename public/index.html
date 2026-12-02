@@ -14,6 +14,23 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
+  <meta name="color-scheme" content="dark light" />
+  <script>
+    (function () {
+      var tema = 'dark';
+      try {
+        var tersimpan = localStorage.getItem('tema');
+        if (tersimpan === 'light' || tersimpan === 'dark') {
+          tema = tersimpan;
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          tema = 'light';
+        }
+      } catch (_err) {
+        // Mengabaikan kegagalan akses localStorage pada mode privat.
+      }
+      document.documentElement.setAttribute('data-theme', tema);
+    })();
+  </script>
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
@@ -43,6 +60,30 @@
           <p class="brand-institution">Politeknik Negeri Malang</p>
         </div>
       </div>
+
+      <button id="themeToggle" type="button" aria-pressed="false" class="theme-toggle">
+        <span class="theme-icon" aria-hidden="true">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="2" />
+            <path
+              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </span>
+        <span id="themeToggleLabel">Gelap</span>
+      </button>
 
       <span class="header-step-badge" aria-label="Progres pengajuan langkah 2 dari 4">
         Langkah 2 / 4
