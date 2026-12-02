@@ -89,4 +89,58 @@ describe('API Validasi IPK Minimum', () => {
     assert.equal(typeof data.pesan, 'string');
     assert.equal('stack' in data, false);
   });
+
+  it('TC-08l: POST /api/v1/pengajuan/kirim data lengkap valid mengembalikan 200 OK', async () => {
+    const response = await fetch(`${baseUrl}/api/v1/pengajuan/kirim`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nim: '254107060052',
+        nama: 'Rachmah Nur Chotimah',
+        ipk: 3.5,
+      }),
+    });
+    assert.equal(response.status, 200);
+    const data = await response.json();
+    assert.deepEqual(data, {
+      status: 'OK',
+      pesan: 'Pengajuan berhasil dikirim',
+    });
+  });
+
+  it('TC-08m: POST /api/v1/pengajuan/kirim dengan NIM salah mengembalikan 400 dan galat.nim', async () => {
+    const response = await fetch(`${baseUrl}/api/v1/pengajuan/kirim`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nim: '12ab',
+        nama: 'Rachmah Nur Chotimah',
+        ipk: 3.5,
+      }),
+    });
+    assert.equal(response.status, 400);
+    const data = await response.json();
+    assert.equal(data.status, 'ERROR');
+    assert.equal(data.galat.nim, 'NIM harus 10-12 digit angka');
+    assert.equal(data.galat.nama, undefined);
+    assert.equal(data.galat.ipk, undefined);
+  });
+
+  it('TC-08n: POST /api/v1/pengajuan/kirim dengan IPK 2.75 mengembalikan 400 dan galat.ipk', async () => {
+    const response = await fetch(`${baseUrl}/api/v1/pengajuan/kirim`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nim: '254107060052',
+        nama: 'Rachmah Nur Chotimah',
+        ipk: 2.75,
+      }),
+    });
+    assert.equal(response.status, 400);
+    const data = await response.json();
+    assert.equal(data.status, 'ERROR');
+    assert.equal(data.galat.ipk, 'IPK minimum 3.00');
+    assert.equal(data.galat.nim, undefined);
+    assert.equal(data.galat.nama, undefined);
+  });
 });

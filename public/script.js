@@ -1,55 +1,57 @@
 (function () {
   const DEBOUNCE_MS = 300;
+  const PESAN_NIM_GALAT = 'NIM harus 10-12 digit angka';
+  const PESAN_NAMA_GALAT = "Nama 3-100 karakter, hanya huruf, spasi, titik, ' dan -";
 
+  const form = document.getElementById('beasiswa-form');
+  const nimGroup = document.getElementById('nim-group');
+  const nimInput = document.getElementById('nim-input');
+  const nimMessage = document.getElementById('nim-message');
+
+  const namaGroup = document.getElementById('nama-group');
+  const namaInput = document.getElementById('nama-input');
+  const namaMessage = document.getElementById('nama-message');
+
+  const ipkGroup = document.getElementById('ipk-group');
   const ipkInput = document.getElementById('ipk-input');
-  const ipkStatusIcon = document.getElementById('ipk-status-icon');
-  const ipkInlineStatus = document.getElementById('ipk-inline-status');
+  const ipkInlineText = document.getElementById('ipk-inline-text');
   const ipkHelper = document.getElementById('ipk-helper');
   const minIpkDisplay = document.getElementById('min-ipk-display');
-  const inlineMinIpk = document.getElementById('inline-min-ipk');
 
   const validationBox = document.getElementById('validation-result');
-  const validationIcon = document.getElementById('validation-icon');
   const validationHead = document.getElementById('validation-head');
   const validationTitle = document.getElementById('validation-title');
   const validationBadge = document.getElementById('validation-badge');
   const validationMessage = document.getElementById('validation-message');
 
   const btnKirim = document.getElementById('btn-kirim');
+  const btnKirimLabel = document.getElementById('btn-kirim-label');
   const btnKembali = document.getElementById('btn-kembali');
   const btnResetForm = document.getElementById('btn-reset-form');
-  const form = document.getElementById('beasiswa-form');
-  const nimInput = document.getElementById('nim-input');
-  const namaInput = document.getElementById('nama-input');
   const navigationNotice = document.getElementById('navigation-notice');
   const submissionSuccess = document.getElementById('submission-success');
+  const successSummaryTitle = document.getElementById('success-summary-title');
   const successSummaryText = document.getElementById('success-summary-text');
-  const presetButtons = document.querySelectorAll('.preset-btn');
 
   let ipkMin = 3.0;
-  let currentStatus = 'DEFAULT';
-  let debounceTimer = null;
-  let activeRequestId = 0;
+  let nimValid = false;
+  let namaValid = false;
+  let ipkStatus = 'DEFAULT';
+  let nimTouched = false;
+  let namaTouched = false;
+  let isSubmitting = false;
 
-  const ICONS = {
-    defaultBox:
-      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#64748B" stroke-width="1.8"/><path d="M7 10h2M11 10h2M15 10h2M7 14h10" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/></svg>',
-    eligibleSolid:
-      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#16A34A"/><path d="M8 12.4L10.8 15.1L16.2 9.5" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    ditolakSolid:
-      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#DC2626"/><path d="M9 9L15 15M15 9L9 15" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/></svg>',
-    errorSolid:
-      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3L22 20H2L12 3Z" fill="#D97706"/><path d="M12 10V14" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="#FFFFFF"/></svg>',
-    inlineCheck:
-      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#16A34A"/><path d="M8 12.4L10.8 15.1L16.2 9.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    inlineCross:
-      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#DC2626"/><path d="M9 9L15 15M15 9L9 15" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/></svg>',
-    inlineWarn:
-      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3L22 20H2L12 3Z" fill="#D97706"/><path d="M12 10V14" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="#FFFFFF"/></svg>',
-  };
+  let nimTimer = null;
+  let namaTimer = null;
+  let ipkTimer = null;
+  let activeIpkRequestId = 0;
 
   function formatDuaDesimal(nilai) {
     return Number(nilai).toFixed(2);
+  }
+
+  function perbaruiTombolKirim() {
+    btnKirim.disabled = isSubmitting || !(nimValid && namaValid && ipkStatus === 'ELIGIBLE');
   }
 
   function muatKonfigurasi() {
@@ -65,15 +67,81 @@
           ipkMin = data.ipkMin;
           const formatted = formatDuaDesimal(ipkMin);
           minIpkDisplay.textContent = formatted;
-          inlineMinIpk.textContent = formatted;
+          if (ipkStatus === 'DEFAULT') {
+            ipkInlineText.textContent = `Batas Lolos: \u2265 ${formatted}`;
+          }
         }
       })
       .catch(() => {
-        // Mempertahankan nilai default 3.00 saat jaringan gagal agar antarmuka tetap berfungsi.
         const formatted = formatDuaDesimal(ipkMin);
         minIpkDisplay.textContent = formatted;
-        inlineMinIpk.textContent = formatted;
+        if (ipkStatus === 'DEFAULT') {
+          ipkInlineText.textContent = `Batas Lolos: \u2265 ${formatted}`;
+        }
       });
+  }
+
+  function cekNimLokal(raw) {
+    const trimmed = raw.trim();
+    if (!/^\d{10,12}$/.test(trimmed)) {
+      return { valid: false, pesan: PESAN_NIM_GALAT };
+    }
+    return { valid: true, pesan: 'NIM valid' };
+  }
+
+  function cekNamaLokal(raw) {
+    const rapih = raw.trim().replace(/\s+/g, ' ');
+    if (
+      rapih.length < 3 ||
+      rapih.length > 100 ||
+      !/^[\p{L} .'-]+$/u.test(rapih) ||
+      !/\p{L}/u.test(rapih)
+    ) {
+      return { valid: false, pesan: PESAN_NAMA_GALAT };
+    }
+    return { valid: true, pesan: 'Nama valid' };
+  }
+
+  function renderNimState(state, pesan) {
+    nimGroup.setAttribute('data-state', state);
+    if (state === 'valid') {
+      nimValid = true;
+      nimInput.setAttribute('aria-invalid', 'false');
+    } else if (state === 'invalid') {
+      nimValid = false;
+      nimInput.setAttribute('aria-invalid', 'true');
+    } else {
+      nimValid = false;
+      nimInput.setAttribute('aria-invalid', 'false');
+    }
+    nimMessage.textContent = pesan;
+    perbaruiTombolKirim();
+  }
+
+  function renderNamaState(state, pesan) {
+    namaGroup.setAttribute('data-state', state);
+    if (state === 'valid') {
+      namaValid = true;
+      namaInput.setAttribute('aria-invalid', 'false');
+    } else if (state === 'invalid') {
+      namaValid = false;
+      namaInput.setAttribute('aria-invalid', 'true');
+    } else {
+      namaValid = false;
+      namaInput.setAttribute('aria-invalid', 'false');
+    }
+    namaMessage.textContent = pesan;
+    perbaruiTombolKirim();
+  }
+
+  function validasiNimField() {
+    const hasil = cekNimLokal(nimInput.value);
+    renderNimState(hasil.valid ? 'valid' : 'invalid', hasil.pesan);
+  }
+
+  function validasiNamaField() {
+    const hasil = cekNamaLokal(namaInput.value);
+    renderNamaState(hasil.valid ? 'valid' : 'invalid', hasil.pesan);
   }
 
   function parseNilaiIpk(rawValue) {
@@ -82,69 +150,44 @@
       return { kosong: true, payload: null, numericValue: null };
     }
 
-    // Normalisasi koma ke titik sebelum dikirim agar standar angka JSON tetap valid.
+    // Mengubah koma desimal ke titik sebelum dikirim agar sesuai parser angka JSON.
     const normalized = trimmed.replace(/,/g, '.');
     const isNumericLiteral = /^-?\d+(\.\d+)?$/.test(normalized);
     if (!isNumericLiteral) {
       return { kosong: false, payload: trimmed, numericValue: null };
     }
 
-    const numericValue = Number(normalized);
-    return { kosong: false, payload: numericValue, numericValue };
+    return { kosong: false, payload: Number(normalized), numericValue: Number(normalized) };
   }
 
-  function resetStateClass(el) {
-    el.classList.remove('state-default', 'state-eligible', 'state-ditolak', 'state-error');
-  }
-
-  function renderStateDefault() {
-    currentStatus = 'DEFAULT';
-    resetStateClass(ipkInput);
-    resetStateClass(ipkInlineStatus);
-    resetStateClass(validationBox);
-
+  function renderIpkDefault() {
+    ipkStatus = 'DEFAULT';
+    ipkGroup.setAttribute('data-state', 'default');
     ipkInput.setAttribute('aria-invalid', 'false');
-    ipkStatusIcon.innerHTML = '';
-
-    ipkInlineStatus.classList.add('state-default');
-    ipkInlineStatus.innerHTML = `Batas Lolos: &ge; <span class="tabular-nums">${formatDuaDesimal(ipkMin)}</span>`;
-
+    ipkInlineText.textContent = `Batas Lolos: \u2265 ${formatDuaDesimal(ipkMin)}`;
     ipkHelper.textContent = 'Skala 0.00 - 4.00 (Gunakan tanda titik "." atau koma ",")';
-    ipkHelper.classList.remove('is-error');
 
-    validationBox.classList.add('state-default');
+    validationBox.setAttribute('data-state', 'default');
     validationBox.setAttribute('role', 'status');
-    validationIcon.innerHTML = ICONS.defaultBox;
     validationHead.hidden = true;
     validationMessage.textContent =
       'Silakan masukkan nilai IPK terakhir Anda untuk memvalidasi kelayakan.';
 
-    btnKirim.disabled = true;
-    submissionSuccess.hidden = true;
+    perbaruiTombolKirim();
   }
 
-  function renderStateHasil(hasil, parsed) {
+  function renderIpkHasil(hasil, parsed) {
     const minStr = formatDuaDesimal(ipkMin);
-    resetStateClass(ipkInput);
-    resetStateClass(ipkInlineStatus);
-    resetStateClass(validationBox);
-    submissionSuccess.hidden = true;
 
     if (hasil.status === 'ELIGIBLE') {
-      currentStatus = 'ELIGIBLE';
-      ipkInput.classList.add('state-eligible');
+      ipkStatus = 'ELIGIBLE';
+      ipkGroup.setAttribute('data-state', 'eligible');
       ipkInput.setAttribute('aria-invalid', 'false');
-      ipkStatusIcon.innerHTML = ICONS.eligibleSolid;
-
-      ipkInlineStatus.classList.add('state-eligible');
-      ipkInlineStatus.innerHTML = `${ICONS.inlineCheck}<span>Memenuhi Syarat</span>`;
-
+      ipkInlineText.textContent = 'Memenuhi Syarat';
       ipkHelper.textContent = 'Skala 0.00 - 4.00';
-      ipkHelper.classList.remove('is-error');
 
-      validationBox.classList.add('state-eligible');
+      validationBox.setAttribute('data-state', 'eligible');
       validationBox.setAttribute('role', 'status');
-      validationIcon.innerHTML = ICONS.eligibleSolid;
       validationHead.hidden = false;
       validationTitle.textContent = 'IPK Memenuhi Syarat';
       validationBadge.textContent = 'ELIGIBLE';
@@ -155,67 +198,56 @@
         ? `${hasil.pesan}. Nilai ${nilaiStr} memenuhi batas minimum ${minStr}.`
         : hasil.pesan;
 
-      btnKirim.disabled = false;
+      perbaruiTombolKirim();
       return;
     }
 
     if (hasil.status === 'DITOLAK') {
-      currentStatus = 'DITOLAK';
-      ipkInput.classList.add('state-ditolak');
-      ipkInput.setAttribute('aria-invalid', 'false');
-      ipkStatusIcon.innerHTML = ICONS.ditolakSolid;
-
-      ipkInlineStatus.classList.add('state-ditolak');
-      ipkInlineStatus.innerHTML = `${ICONS.inlineCross}<span>Tidak Memenuhi Syarat</span>`;
-
+      ipkStatus = 'DITOLAK';
+      ipkGroup.setAttribute('data-state', 'ditolak');
+      ipkInput.setAttribute('aria-invalid', 'true');
+      ipkInlineText.textContent = 'Tidak Memenuhi Syarat';
       ipkHelper.textContent = 'Skala 0.00 - 4.00';
-      ipkHelper.classList.remove('is-error');
 
-      validationBox.classList.add('state-ditolak');
+      validationBox.setAttribute('data-state', 'ditolak');
       validationBox.setAttribute('role', 'alert');
-      validationIcon.innerHTML = ICONS.ditolakSolid;
       validationHead.hidden = false;
       validationTitle.textContent = 'Pengajuan Beasiswa Ditolak Otomatis';
       validationBadge.textContent = 'DITOLAK';
       validationMessage.textContent = `IPK Anda di bawah batas minimum ${minStr}. Pengajuan tidak dapat dikirim.`;
 
-      btnKirim.disabled = true;
+      perbaruiTombolKirim();
       return;
     }
 
-    currentStatus = 'ERROR';
-    ipkInput.classList.add('state-error');
+    ipkStatus = 'ERROR';
+    ipkGroup.setAttribute('data-state', 'error');
     ipkInput.setAttribute('aria-invalid', 'true');
-    ipkStatusIcon.innerHTML = ICONS.errorSolid;
-
-    ipkInlineStatus.classList.add('state-error');
-    ipkInlineStatus.innerHTML = `${ICONS.inlineWarn}<span>Format Tidak Valid</span>`;
-
+    ipkInlineText.textContent = 'Format Tidak Valid';
     ipkHelper.textContent = 'Contoh penulisan yang benar: 3.25 atau 4.00';
-    ipkHelper.classList.add('is-error');
 
-    validationBox.classList.add('state-error');
+    validationBox.setAttribute('data-state', 'error');
     validationBox.setAttribute('role', 'alert');
-    validationIcon.innerHTML = ICONS.errorSolid;
     validationHead.hidden = false;
     validationTitle.textContent = 'Input Nilai Tidak Valid';
     validationBadge.textContent = 'ERROR';
     validationMessage.textContent = 'IPK harus berupa angka 0.00 - 4.00';
 
-    btnKirim.disabled = true;
+    perbaruiTombolKirim();
   }
 
-  function jalankanValidasi() {
+  function jalankanValidasiIpk() {
     navigationNotice.hidden = true;
+    submissionSuccess.hidden = true;
     const parsed = parseNilaiIpk(ipkInput.value);
 
     if (parsed.kosong) {
-      activeRequestId += 1;
-      renderStateDefault();
+      activeIpkRequestId += 1;
+      renderIpkDefault();
       return;
     }
 
-    const requestId = ++activeRequestId;
+    const requestId = ++activeIpkRequestId;
 
     fetch('/api/v1/pengajuan/validasi-ipk', {
       method: 'POST',
@@ -224,71 +256,191 @@
     })
       .then((res) => res.json())
       .then((data) => {
-        // Mengabaikan respons lama apabila pengguna sudah mengetik nilai yang lebih baru.
-        if (requestId !== activeRequestId) {
+        // Mengabaikan respons usang apabila pengguna sudah mengetik angka lebih baru.
+        if (requestId !== activeIpkRequestId) {
           return;
         }
-        renderStateHasil(data, parsed);
+        renderIpkHasil(data, parsed);
       })
       .catch(() => {
-        if (requestId !== activeRequestId) {
+        if (requestId !== activeIpkRequestId) {
           return;
         }
-        renderStateHasil({ status: 'ERROR', pesan: 'IPK harus angka 0.00 - 4.00' }, parsed);
+        renderIpkHasil({ status: 'ERROR', pesan: 'IPK harus angka 0.00 - 4.00' }, parsed);
       });
   }
 
-  ipkInput.addEventListener('input', () => {
-    clearTimeout(debounceTimer);
-    if (ipkInput.value.trim() === '') {
-      activeRequestId += 1;
-      renderStateDefault();
-      return;
+  nimInput.addEventListener('input', () => {
+    const cleaned = nimInput.value.replace(/\D/g, '').slice(0, 12);
+    if (nimInput.value !== cleaned) {
+      nimInput.value = cleaned;
     }
+    nimTouched = true;
+    submissionSuccess.hidden = true;
+    navigationNotice.hidden = true;
 
-    debounceTimer = setTimeout(() => {
-      jalankanValidasi();
+    clearTimeout(nimTimer);
+    nimTimer = setTimeout(() => {
+      validasiNimField();
     }, DEBOUNCE_MS);
   });
 
-  presetButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      clearTimeout(debounceTimer);
-      ipkInput.value = btn.getAttribute('data-preset') || '';
-      ipkInput.focus();
-      jalankanValidasi();
-    });
+  nimInput.addEventListener('blur', () => {
+    clearTimeout(nimTimer);
+    nimTouched = true;
+    validasiNimField();
+  });
+
+  namaInput.addEventListener('input', () => {
+    namaTouched = true;
+    submissionSuccess.hidden = true;
+    navigationNotice.hidden = true;
+
+    clearTimeout(namaTimer);
+    namaTimer = setTimeout(() => {
+      validasiNamaField();
+    }, DEBOUNCE_MS);
+  });
+
+  namaInput.addEventListener('blur', () => {
+    clearTimeout(namaTimer);
+    namaTouched = true;
+    validasiNamaField();
+  });
+
+  ipkInput.addEventListener('input', () => {
+    clearTimeout(ipkTimer);
+    if (ipkInput.value.trim() === '') {
+      activeIpkRequestId += 1;
+      renderIpkDefault();
+      return;
+    }
+
+    ipkTimer = setTimeout(() => {
+      jalankanValidasiIpk();
+    }, DEBOUNCE_MS);
+  });
+
+  ipkInput.addEventListener('blur', () => {
+    clearTimeout(ipkTimer);
+    if (ipkInput.value.trim() === '') {
+      renderIpkDefault();
+      return;
+    }
+    jalankanValidasiIpk();
   });
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (currentStatus !== 'ELIGIBLE') {
+    if (isSubmitting) {
       return;
     }
 
-    const parsed = parseNilaiIpk(ipkInput.value);
-    const ipkFormatted =
-      parsed.numericValue !== null ? formatDuaDesimal(parsed.numericValue) : ipkInput.value;
+    if (!nimTouched) {
+      nimTouched = true;
+      validasiNimField();
+    }
+    if (!namaTouched) {
+      namaTouched = true;
+      validasiNamaField();
+    }
 
-    successSummaryText.textContent = `Data akademik atas nama ${namaInput.value} (NIM ${nimInput.value}) dengan IPK ${ipkFormatted} telah tercatat untuk langkah berikutnya.`;
-    submissionSuccess.hidden = false;
+    const parsedIpk = parseNilaiIpk(ipkInput.value);
+    if (!nimValid || !namaValid || ipkStatus !== 'ELIGIBLE' || parsedIpk.kosong) {
+      return;
+    }
+
+    isSubmitting = true;
+    btnKirimLabel.textContent = 'Mengirim...';
+    perbaruiTombolKirim();
     navigationNotice.hidden = true;
+    submissionSuccess.hidden = true;
+
+    fetch('/api/v1/pengajuan/kirim', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nim: nimInput.value.trim(),
+        nama: namaInput.value,
+        ipk: parsedIpk.payload,
+      }),
+    })
+      .then(async (res) => {
+        const data = await res.json();
+        return { ok: res.ok, data };
+      })
+      .then(({ ok, data }) => {
+        if (ok && data.status === 'OK') {
+          const ipkFormatted =
+            parsedIpk.numericValue !== null
+              ? formatDuaDesimal(parsedIpk.numericValue)
+              : ipkInput.value;
+          successSummaryTitle.textContent = data.pesan || 'Pengajuan berhasil dikirim';
+          successSummaryText.textContent = `Data akademik untuk NIM ${nimInput.value.trim()} (${namaInput.value.trim().replace(/\s+/g, ' ')}) dengan IPK ${ipkFormatted} telah tervalidasi dan dikirim.`;
+          submissionSuccess.hidden = false;
+          return;
+        }
+
+        if (data && data.galat) {
+          if (data.galat.nim) {
+            renderNimState('invalid', data.galat.nim);
+          }
+          if (data.galat.nama) {
+            renderNamaState('invalid', data.galat.nama);
+          }
+          if (data.galat.ipk) {
+            const minStr = formatDuaDesimal(ipkMin);
+            const isDitolak = data.galat.ipk.startsWith('IPK minimum');
+            renderIpkHasil(
+              {
+                status: isDitolak ? 'DITOLAK' : 'ERROR',
+                pesan: isDitolak ? `IPK minimum ${minStr}` : data.galat.ipk,
+              },
+              parsedIpk
+            );
+          }
+        }
+      })
+      .catch(() => {
+        navigationNotice.textContent =
+          'Gagal terhubung ke server saat mengirim pengajuan. Silakan coba kembali.';
+        navigationNotice.hidden = false;
+      })
+      .finally(() => {
+        isSubmitting = false;
+        btnKirimLabel.textContent = 'Kirim Pengajuan';
+        perbaruiTombolKirim();
+      });
   });
 
   btnKembali.addEventListener('click', () => {
     navigationNotice.textContent =
-      'Anda sedang berada pada pratinjau Langkah 2: Data Akademik. Langkah 1 (Data Diri) sudah ditandai selesai.';
+      'Anda sedang berada pada Langkah 2: Data Akademik. Langkah 1 (Data Diri) sudah ditandai selesai.';
     navigationNotice.hidden = false;
   });
 
   btnResetForm.addEventListener('click', () => {
-    clearTimeout(debounceTimer);
+    clearTimeout(nimTimer);
+    clearTimeout(namaTimer);
+    clearTimeout(ipkTimer);
+    activeIpkRequestId += 1;
+
+    nimInput.value = '';
+    namaInput.value = '';
     ipkInput.value = '';
+    nimTouched = false;
+    namaTouched = false;
     navigationNotice.hidden = true;
-    renderStateDefault();
-    ipkInput.focus();
+    submissionSuccess.hidden = true;
+
+    renderNimState('neutral', 'Masukkan 10-12 digit angka NIM aktif.');
+    renderNamaState('neutral', '3-100 karakter sesuai Kartu Tanda Mahasiswa.');
+    renderIpkDefault();
+    nimInput.focus();
   });
 
   muatKonfigurasi();
-  renderStateDefault();
+  renderNimState('neutral', 'Masukkan 10-12 digit angka NIM aktif.');
+  renderNamaState('neutral', '3-100 karakter sesuai Kartu Tanda Mahasiswa.');
+  renderIpkDefault();
 })();

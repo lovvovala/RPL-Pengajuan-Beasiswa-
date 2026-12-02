@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const express = require('express');
 const { validasiIpk } = require('./validasiIpk');
+const { validasiNim, validasiNama } = require('./validasiIdentitas');
 
 const app = express();
 const configPath = path.join(__dirname, '../../configs/default.json');
@@ -49,6 +50,57 @@ app.post('/api/v1/pengajuan/validasi-ipk', (req, res, next) => {
     const hasil = validasiIpk(body.ipk, batasMin);
     const statusCode = hasil.status === 'ERROR' ? 400 : 200;
     return res.status(statusCode).json(hasil);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+app.post('/api/v1/pengajuan/kirim', (req, res, next) => {
+  try {
+    const body =
+      req.body && typeof req.body === 'object' && !Array.isArray(req.body)
+        ? req.body
+        : {};
+    const config = bacaKonfigurasi();
+    const batasMin = body.ipkMin !== undefined ? body.ipkMin : config.ipkMin;
+
+    const galat = {};
+    const hasilNim = validasiNim(body.nim);
+    if (!hasilNim.valid) {
+      galat.nim = hasilNim.pesan;
+    }
+
+    const hasilNama = validasiNama(body.nama);
+    if (!hasilNama.valid) {
+      galat.nama = hasilNama.pesan;
+    }
+
+    if (
+      typeof batasMin !== 'number' ||
+      !Number.isFinite(batasMin) ||
+      batasMin < 0 ||
+      batasMin > 4
+    ) {
+      galat.ipk = 'Batas IPK minimum harus angka 0.00 - 4.00';
+    } else {
+      const hasilIpk = validasiIpk(body.ipk, batasMin);
+      if (hasilIpk.status !== 'ELIGIBLE') {
+        galat.ipk = hasilIpk.pesan;
+      }
+    }
+
+    if (Object.keys(galat).length > 0) {
+      return res.status(400).json({
+        status: 'ERROR',
+        galat,
+      });
+    }
+
+    // Data NIM dan nama tidak disimpan ataupun dicatat ke log sesuai batasan fitur.
+    return res.status(200).json({
+      status: 'OK',
+      pesan: 'Pengajuan berhasil dikirim',
+    });
   } catch (err) {
     return next(err);
   }
