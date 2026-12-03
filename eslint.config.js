@@ -1,7 +1,7 @@
 const globals = require('globals');
 const { builtinRules } = require('eslint/use-at-your-own-risk');
 
-// Menggunakan daftar aturan recommended bawaan ESLint agar tidak perlu memasang paket tambahan.
+// Menggunakan aturan recommended bawaan ESLint agar konfigurasi tetap ringan tanpa plugin eksternal.
 const recommendedRules = Object.fromEntries(
   Array.from(builtinRules.entries())
     .filter(([, rule]) => rule.meta && rule.meta.docs && rule.meta.docs.recommended)
@@ -16,6 +16,21 @@ module.exports = [
       sourceType: 'commonjs',
       globals: {
         ...globals.node,
+      },
+    },
+    rules: {
+      ...recommendedRules,
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+    },
+  },
+  {
+    files: ['tests/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'commonjs',
+      globals: {
+        ...globals.node,
+        ...globals.jest,
       },
     },
     rules: {
