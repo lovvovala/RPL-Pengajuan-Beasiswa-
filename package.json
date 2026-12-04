@@ -2,22 +2,20 @@
   "name": "pengajuan-beasiswa",
   "version": "1.0.0",
   "private": true,
-  "description": "Aplikasi web Pengajuan Beasiswa - Implementasi fitur FR-08: Validasi IPK Minimum",
-  "main": "src/app.js",
+  "description": "Fitur FR-08 Validasi Kelayakan Akademik modul Pengajuan Beasiswa Politeknik Negeri Malang",
+  "main": "src/main/app.js",
   "scripts": {
-    "start": "node src/app.js",
-    "dev": "node src/app.js",
-    "lint": "eslint src tests public",
-    "test": "jest",
-    "build": "node --check src/services/pengajuanService.js && node --check src/controllers/pengajuanController.js && node --check src/app.js && node --check tests/pengajuan.test.js && node --check public/script.js && echo \"Build OK\""
+    "start": "node src/main/app.js",
+    "dev": "node src/main/app.js",
+    "lint": "eslint src public",
+    "test": "node --test src/test/*.test.js",
+    "build": "node --check src/main/validasiIpk.js && node --check src/main/validasiAkademik.js && node --check src/main/app.js && node --check src/test/validasiIpk.test.js && node --check src/test/validasiAkademik.test.js && node --check src/test/api.test.js && node --check public/script.js && echo \"build OK\""
   },
   "dependencies": {
     "express": "^4.21.2"
   },
   "devDependencies": {
     "eslint": "^10.15.0",
-    "globals": "^17.14.0",
-    "jest": "^30.5.2",
-    "supertest": "^7.3.2"
+    "globals": "^17.14.0"
   }
 }
